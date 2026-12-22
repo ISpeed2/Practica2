@@ -1,0 +1,110 @@
+@model Sklad.Controllers.CatalogPage
+@{
+    ViewData["Title"] = "Каталог";
+    var hint = (Model.Query, Model.Category) switch
+    {
+        (not null, not null) => $"По запросу «{Model.Query}» в категории «{Model.Category}» ничего нет.",
+        (not null, null) => $"По запросу «{Model.Query}» ничего нет.",
+        (null, not null) => $"В категории «{Model.Category}» товаров нет.",
+        _ => "Подходящих товаров нет."
+    };
+}
+
+<section class="catalog">
+    <header class="catalog-head">
+        <h1>Каталог товаров</h1>
+        <p class="catalog-sub">
+            @if (Model.TotalProducts == 0)
+            {
+                <text>На складе пока пусто</text>
+            }
+            else
+            {
+                <text>Всего позиций: @Model.TotalProducts</text>
+            }
+        </p>
+    </header>
+
+    <form class="catalog-filters" method="get" action="/Catalog" role="search">
+        <div class="field">
+            <label for="q">Название</label>
+            <input id="q" name="q" type="search" value="@Model.Query"
+                   placeholder="Например, дрель" autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="category">Категория</label>
+            <select id="category" name="category">
+                <option value="">Все категории</option>
+                @foreach (var option in Model.Categories)
+                {
+                    <option value="@option" selected="@(option == Model.Category ? "selected" : null)">@option</option>
+                }
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn-find">Найти</button>
+            <a class="btn-reset" href="/Catalog">Сброс</a>
+        </div>
+    </form>
+
+    @if (Model.TotalProducts == 0)
+    {
+        <div class="catalog-state">
+            <p class="state-title">Склад пуст</p>
+            <p>Товаров ещё нет. Загрузите их через <a href="/Import">импорт Excel</a>.</p>
+        </div>
+    }
+    else if (Model.Items.Count == 0)
+    {
+        <div class="catalog-state">
+            <p class="state-title">Ничего не найдено</p>
+            <p>@hint</p>
+            <a class="btn-reset" href="/Catalog">Сбросить фильтры</a>
+        </div>
+    }
+    else
+    {
+        <div class="catalog-table-wrap">
+            <table class="catalog-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Наименование</th>
+                        <th scope="col">Артикул</th>
+                        <th scope="col">Категория</th>
+                        <th scope="col">Ед.</th>
+                        <th scope="col" class="num">Остаток</th>
+                        <th scope="col" class="num">Цена</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td data-label="Наименование">
+                                <a class="product-link" href="/Catalog/Details/@item.Id">@item.Name</a>
+                            </td>
+                            <td data-label="Артикул"><span class="sku">@item.Sku</span></td>
+                            <td data-label="Категория">@item.Category</td>
+                            <td data-label="Ед.">@item.Unit</td>
+                            <td data-label="Остаток" class="num">
+                                @if (item.OutOfStock)
+                                {
+                                    <span class="stock stock-out">Нет в наличии</span>
+                                }
+                                else if (item.LowStock)
+                                {
+                                    <span class="stock stock-low">@item.Stock @item.Unit</span>
+                                }
+                                else
+                                {
+                                    <span class="stock stock-ok">@item.Stock @item.Unit</span>
+                                }
+                            </td>
+                            <td data-label="Цена" class="num price">@item.PriceText</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

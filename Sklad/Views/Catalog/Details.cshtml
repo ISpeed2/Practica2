@@ -1,0 +1,53 @@
+@model Sklad.Controllers.ProductCard
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<section class="product-card">
+    <a class="back-link" href="/Catalog">← Назад в каталог</a>
+
+    <header class="card-head">
+        <h1>@Model.Name</h1>
+        <p class="card-sku">Артикул @Model.Sku</p>
+    </header>
+
+    @if (Model.OutOfStock)
+    {
+        <p class="card-status is-out">Нет в наличии</p>
+    }
+    else
+    {
+        <p class="card-status is-in">В наличии: @Model.Stock @Model.Unit</p>
+    }
+
+    <dl class="card-grid">
+        <div class="card-row">
+            <dt>Категория</dt>
+            <dd>@Model.Category</dd>
+        </div>
+        <div class="card-row">
+            <dt>Единица</dt>
+            <dd>@Model.Unit</dd>
+        </div>
+        <div class="card-row">
+            <dt>Остаток</dt>
+            <dd>@Model.Stock @Model.Unit</dd>
+        </div>
+        <div class="card-row">
+            <dt>Цена</dt>
+            <dd class="price">@Model.PriceText</dd>
+        </div>
+        <div class="card-row">
+            <dt>Поставщик</dt>
+            <dd>@Model.Supplier</dd>
+        </div>
+        <div class="card-row">
+            <dt>Последняя поставка</dt>
+            <dd>@Model.LastDeliveryText</dd>
+        </div>
+    </dl>
+
+    <p class="card-note">
+        Бронирование пока не подключено — кнопка появится после согласования серверного метода.
+    </p>
+</section>
