@@ -1,0 +1,400 @@
+/* Каталог и карточка товара. Стили самостоятельные: страница не зависит от Bootstrap. */
+
+.catalog,
+.product-card {
+    --ink: #1f2933;
+    --muted: #6b7683;
+    --line: #d9dee5;
+    --paper: #ffffff;
+    --accent: #2457c5;
+    --accent-dark: #1b4198;
+    --out: #b42318;
+    --out-bg: #fef3f2;
+    --low: #93540b;
+    --low-bg: #fffaeb;
+
+    color: var(--ink);
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 1rem 0 2rem;
+    font-size: 1rem;
+}
+
+/* ── Шапка ───────────────────────────────────────────── */
+
+.catalog-head h1,
+.card-head h1 {
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin: 0 0 .25rem;
+    overflow-wrap: anywhere;
+}
+
+.catalog-sub {
+    margin: 0;
+    color: var(--muted);
+    font-size: .95rem;
+}
+
+/* ── Фильтры ─────────────────────────────────────────── */
+
+.catalog-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+    gap: .75rem;
+    align-items: end;
+    margin: 1.25rem 0 1.5rem;
+    padding: .9rem;
+    background: #f6f8fb;
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    min-width: 0;
+}
+
+.field label {
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.field input,
+.field select {
+    width: 100%;
+    min-width: 0;
+    padding: .5rem .6rem;
+    font: inherit;
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: .4rem;
+}
+
+.field input:focus,
+.field select:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+    border-color: var(--accent);
+}
+
+.filter-actions {
+    display: flex;
+    gap: .5rem;
+    align-items: center;
+}
+
+.btn-find,
+.btn-reset {
+    display: inline-block;
+    padding: .5rem .9rem;
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    border-radius: .4rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-find {
+    color: #fff;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+}
+
+.btn-find:hover {
+    background: var(--accent-dark);
+    border-color: var(--accent-dark);
+}
+
+.btn-reset {
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+}
+
+.btn-reset:hover {
+    border-color: var(--muted);
+}
+
+/* ── Таблица ─────────────────────────────────────────── */
+
+.catalog-table-wrap {
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    overflow: hidden;
+}
+
+.catalog-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--paper);
+}
+
+.catalog-table th,
+.catalog-table td {
+    padding: .65rem .75rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+}
+
+.catalog-table th {
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: #f6f8fb;
+}
+
+.catalog-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.catalog-table .num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.product-link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.product-link:hover {
+    text-decoration: underline;
+}
+
+.sku {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: .88rem;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.stock {
+    display: inline-block;
+    padding: .15rem .45rem;
+    border-radius: 999px;
+    font-size: .85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.stock-ok {
+    color: #1d5b32;
+    background: #ecfdf3;
+}
+
+.stock-low {
+    color: var(--low);
+    background: var(--low-bg);
+}
+
+.stock-out {
+    color: var(--out);
+    background: var(--out-bg);
+}
+
+.price {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* ── Пусто / ничего не найдено ───────────────────────── */
+
+.catalog-state {
+    padding: 2rem 1.25rem;
+    text-align: center;
+    background: #f6f8fb;
+    border: 1px dashed var(--line);
+    border-radius: .6rem;
+}
+
+.catalog-state p {
+    margin: 0 0 .5rem;
+    color: var(--muted);
+}
+
+.catalog-state .state-title {
+    margin-bottom: .35rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.catalog-state a:not(.btn-reset) {
+    color: var(--accent);
+}
+
+/* ── Карточка товара ─────────────────────────────────── */
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 1rem;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+.card-head {
+    margin-bottom: 1rem;
+}
+
+.card-sku {
+    margin: 0;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    color: var(--muted);
+}
+
+.card-status {
+    display: inline-block;
+    margin: 0 0 1.25rem;
+    padding: .3rem .7rem;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.card-status.is-in {
+    color: #1d5b32;
+    background: #ecfdf3;
+}
+
+.card-status.is-out {
+    color: var(--out);
+    background: var(--out-bg);
+}
+
+.card-grid {
+    margin: 0 0 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    overflow: hidden;
+}
+
+.card-row {
+    display: grid;
+    grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+    gap: 1rem;
+    padding: .7rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+}
+
+.card-row:last-child {
+    border-bottom: 0;
+}
+
+.card-row dt {
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+.card-row dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.card-note {
+    margin: 0;
+    color: var(--muted);
+    font-size: .9rem;
+}
+
+/* ── Узкие экраны: 360 px и около ────────────────────── */
+
+@media (max-width: 46rem) {
+    .catalog,
+    .product-card {
+        padding: .5rem 0 1.5rem;
+    }
+
+    .catalog-filters {
+        grid-template-columns: minmax(0, 1fr);
+        padding: .75rem;
+    }
+
+    .filter-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .btn-find,
+    .btn-reset {
+        text-align: center;
+    }
+
+    /* Таблица превращается в карточки: подпись берётся из data-label */
+    .catalog-table-wrap {
+        border: 0;
+        border-radius: 0;
+        overflow: visible;
+    }
+
+    .catalog-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .catalog-table,
+    .catalog-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .catalog-table tr {
+        display: block;
+        margin-bottom: .75rem;
+        padding: .25rem .9rem .5rem;
+        background: var(--paper);
+        border: 1px solid var(--line);
+        border-radius: .6rem;
+    }
+
+    .catalog-table td {
+        display: flex;
+        gap: .75rem;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: .4rem 0;
+        border-bottom: 0;
+    }
+
+    .catalog-table td::before {
+        content: attr(data-label);
+        flex: 0 0 6.5rem;
+        color: var(--muted);
+        font-size: .8rem;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+    }
+
+    .catalog-table td.num {
+        text-align: right;
+    }
+
+    .catalog-table td.price {
+        white-space: normal;
+    }
+
+    .card-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .15rem;
+    }
+}
