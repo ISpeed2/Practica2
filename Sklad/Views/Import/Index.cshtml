@@ -1,0 +1,46 @@
+@model Sklad.Data.Report
+@{ Layout = null; }
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Импорт Excel · Склад</title>
+<link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+<main class="container py-5" style="max-width:980px">
+<a href="/" class="text-decoration-none">← Обзор склада</a>
+<h1 class="my-4">Импорт из Excel</h1>
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+<form asp-action="Upload" method="post" enctype="multipart/form-data" class="bg-white border rounded-3 p-4 mb-5">
+<label class="form-label fw-bold" for="file">Книга склада (.xlsx, до 5 МБ)</label>
+<div class="d-flex flex-wrap gap-3">
+<input class="form-control flex-fill w-auto" style="min-width:0" id="file" type="file" name="file" accept=".xlsx" required>
+<button class="btn btn-primary">Загрузить данные</button>
+</div>
+<p class="text-secondary mt-3 mb-0">Поставщики обновляются по ИНН. Товары с уже загруженными артикулами пропускаются. IP-адреса проверяются без изменения прав доступа.</p>
+</form>
+@if (Model != null)
+{
+    <h2 class="h4 mb-3">Отчёт об импорте №@Model.Id</h2>
+    <div class="row g-3 mb-4">
+    @foreach (var card in new[] { ("Принято товаров",Model.Accepted), ("Поставщиков обработано",Model.Suppliers), ("Отклонено строк",Model.Errors.Count) })
+    {
+        <div class="col-sm-4"><div class="p-3 bg-white border rounded-3">@card.Item1<br><strong class="fs-2">@card.Item2</strong></div></div>
+    }
+    </div>
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="table-responsive"><table class="table bg-white">
+        <thead><tr><th>Лист</th><th>Строка</th><th>Причина отказа</th></tr></thead>
+        <tbody>
+        @foreach (var e in Model.Errors)
+        {
+            <tr><td>@e.Sheet</td><td>@e.Row</td><td>@e.Reason</td></tr>
+        }
+        </tbody></table></div>
+    }
+}
+</main>
+</body></html>
