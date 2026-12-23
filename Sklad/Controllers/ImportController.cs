@@ -6,7 +6,7 @@ namespace Sklad.Controllers;
 
 public class ImportController(ImportStore store, ILogger<ImportController> log) : Controller
 {
-    private bool Local => HttpContext.Connection.RemoteIpAddress is { } ip && IPAddress.IsLoopback(ip);
+    private bool Local => AdminAccess.Allowed(HttpContext);
 
     [HttpGet]
     public async Task<IActionResult> Index(long? id)

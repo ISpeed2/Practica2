@@ -1,0 +1,50 @@
+@model Sklad.Controllers.AdminPage
+@{ ViewData["Title"] = "Управление складом"; }
+<h1 class="mb-4">Управление складом</h1>
+@if (TempData["Success"] is string ok) { <p class="alert alert-success">@ok</p> }
+@if (TempData["Error"] is string error) { <p class="alert alert-danger">@error</p> }
+@foreach (var item in Model.Products.Prepend(null))
+{
+    var p = item?.Data;
+    <details class="border rounded p-3 mb-2">
+        <summary class="fw-semibold">@(item == null ? "+ Новый товар" : $"{p!.Sku} · {p.Name} — {item.Stock} {p.Unit} · {item.Price:N2} ₽")</summary>
+        @if (item != null)
+        {
+            <div class="d-flex flex-wrap gap-3 my-3">
+            @foreach (var (action, label) in new[] { ("Receive","Принять"), ("WriteOff","Списать"), ("ChangePrice","Изменить цену") })
+            {
+                var money = action == "ChangePrice";
+                <form method="post" asp-controller="Stock" asp-action="@action" class="input-group w-auto">
+                    <input type="hidden" name="productId" value="@item.Id">
+                    <input aria-label="@label" name="@(money ? "price" : "quantity")" type="number" step="@(money ? "0.01" : "1")" min="@(money ? "0.01" : "1")" placeholder="@(money ? "Цена" : "Кол-во")" class="form-control" required>
+                    <button class="btn btn-outline-primary">@label</button>
+                </form>
+            }
+            </div>
+        }
+        <form method="post" asp-action="@(item == null ? "Create" : "Edit")" class="row g-2 my-3">
+            <input type="hidden" name="id" value="@item?.Id">
+            <label class="col-md-3">Артикул<input class="form-control" name="sku" value="@p?.Sku" pattern="ART-[0-9]{4}" placeholder="ART-1234" required></label>
+            <label class="col-md-4">Название<input class="form-control" name="name" value="@p?.Name" required></label>
+            <label class="col-md-3">Категория<input class="form-control" name="category" value="@p?.Category" required></label>
+            <label class="col-md-2">Ед. изм.<input class="form-control" name="unit" value="@p?.Unit" required></label>
+            <label class="col-md-4">Поставщик<select class="form-select" name="supplierId" required>
+                @foreach (var s in Model.Suppliers) { <option value="@s.Key" selected="@(p?.SupplierId == s.Key)">@s.Value</option> }
+            </select></label>
+            <label class="col-md-3">Последняя поставка<input class="form-control" type="date" name="lastDelivery" value="@(p?.LastDelivery.ToString("yyyy-MM-dd"))" required></label>
+            @if (item == null)
+            {
+                <label class="col-md-2">Остаток<input class="form-control" name="stock" type="number" min="0" required></label>
+                <label class="col-md-3">Цена, ₽<input class="form-control" name="price" type="number" min="0.01" step="0.01" required></label>
+            }
+            <div><button class="btn btn-primary">@(item == null ? "Создать" : "Сохранить")</button></div>
+        </form>
+        @if (item != null)
+        {
+            <form method="post" asp-action="Delete" onsubmit="return confirm('Удалить товар?')">
+                <input type="hidden" name="id" value="@item.Id">
+                <button class="btn btn-outline-danger">Удалить</button>
+            </form>
+        }
+    </details>
+}

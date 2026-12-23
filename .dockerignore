@@ -1,0 +1,7 @@
+**
+!Sklad/
+!Sklad/**
+Sklad/bin/
+Sklad/obj/
+**/*.user
+**/.env

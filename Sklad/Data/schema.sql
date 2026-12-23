@@ -41,4 +41,18 @@ create table if not exists import_errors (
     sheet text not null, row_number int not null, reason text not null
 );
 alter table imports add column if not exists supplier_count int not null default 0;
+
+-- A reservation and the stock decrease succeed or roll back together.
+create or replace function reserve_stock() returns trigger language plpgsql as $$
+begin
+    update products set stock = stock - new.quantity
+    where id = new.product_id and new.quantity > 0 and stock >= new.quantity;
+    if not found then
+        raise exception 'Insufficient stock or invalid product' using errcode = 'P1001';
+    end if;
+    return new;
+end;
+$$;
+create or replace trigger reserve_before_insert before insert on reservations
+for each row execute function reserve_stock();
 commit;

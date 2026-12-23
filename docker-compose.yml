@@ -1,0 +1,45 @@
+name: sklad
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: sklad
+      POSTGRES_USER: sklad_owner
+      POSTGRES_PASSWORD: ${SKLAD_PASSWORD:?Set SKLAD_PASSWORD in .env}
+      TZ: Europe/Moscow
+    volumes:
+      - warehouse:/var/lib/postgresql/data
+      - ./Sklad/Data/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sklad_owner", "-d", "sklad"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
+    environment:
+      ConnectionStrings__Sklad: "Host=db;Database=sklad;Username=sklad_owner;Password=${SKLAD_PASSWORD}"
+      TZ: Europe/Moscow
+      TrustedProxy: 172.29.81.10
+      AdminIp: ${SKLAD_ADMIN_IP:-}
+    depends_on:
+      db:
+        condition: service_healthy
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      default:
+        ipv4_address: 172.29.81.10
+    depends_on:
+      - app
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.29.81.0/24
+volumes:
+  warehouse:

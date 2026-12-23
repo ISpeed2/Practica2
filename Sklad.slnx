@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Sklad.Data.Tests/Sklad.Data.Tests.csproj" />
   <Project Path="Sklad/Sklad.csproj" />
 </Solution>

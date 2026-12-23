@@ -47,7 +47,15 @@
         </div>
     </dl>
 
-    <p class="card-note">
-        Бронирование пока не подключено — кнопка появится после согласования серверного метода.
-    </p>
+    @if (TempData["Success"] is string ok) { <p class="alert alert-success">@ok</p> }
+    @if (TempData["Error"] is string error) { <p class="alert alert-danger">@error</p> }
+    @if (!Model.OutOfStock)
+    {
+        <form asp-controller="Reservations" asp-action="Create" method="post" class="d-flex gap-2 align-items-center flex-wrap">
+            <input type="hidden" name="productId" value="@Model.Id">
+            <label for="quantity">Количество (@Model.Unit)</label>
+            <input id="quantity" class="form-control w-auto" type="number" name="quantity" min="1" max="@Model.Stock" value="1" required>
+            <button class="btn btn-primary">Забронировать</button>
+        </form>
+    }
 </section>
