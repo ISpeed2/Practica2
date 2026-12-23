@@ -56,3 +56,6 @@ $$;
 create or replace trigger reserve_before_insert before insert on reservations
 for each row execute function reserve_stock();
 commit;
+
+create index if not exists audit_log_created_idx on audit_log (created_at desc);
+create index if not exists audit_log_ip_created_idx on audit_log (ip, created_at desc);

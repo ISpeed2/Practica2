@@ -1,0 +1,271 @@
+/* Разделы доступа и журнала. Общие переменные совпадают с catalog.css. */
+
+.admin-panel {
+    margin-bottom: 1.25rem;
+    padding: 1rem;
+    background: #fff;
+    border: 1px solid #d9dee5;
+    border-radius: .6rem;
+}
+
+.admin-form {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .75rem;
+    align-items: end;
+}
+
+.admin-form .field {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    min-width: 0;
+}
+
+.admin-form .field-wide {
+    grid-column: span 4;
+}
+
+.admin-form label {
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: #6b7683;
+}
+
+.admin-form input,
+.admin-form select {
+    width: 100%;
+    min-width: 0;
+    padding: .45rem .55rem;
+    font: inherit;
+    color: #1f2933;
+    background: #fff;
+    border: 1px solid #d9dee5;
+    border-radius: .4rem;
+}
+
+.admin-form input:focus,
+.admin-form select:focus {
+    outline: 2px solid #2457c5;
+    outline-offset: -1px;
+    border-color: #2457c5;
+}
+
+.admin-form .form-actions {
+    display: flex;
+    gap: .5rem;
+    grid-column: span 4;
+}
+
+.admin-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+    margin-bottom: 1rem;
+}
+
+.admin-filters .form-actions {
+    grid-column: auto;
+}
+
+.hint {
+    margin: .75rem 0;
+    color: #6b7683;
+    font-size: .9rem;
+}
+
+.admin-table-wrap {
+    border: 1px solid #d9dee5;
+    border-radius: .6rem;
+    overflow: hidden;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: .6rem .7rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid #d9dee5;
+}
+
+.admin-table th {
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: #6b7683;
+    background: #f6f8fb;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.admin-table tr.is-expired {
+    color: #8a929c;
+    background: #fafbfc;
+}
+
+.mono {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: .9rem;
+    white-space: nowrap;
+}
+
+.role {
+    display: inline-block;
+    padding: .12rem .5rem;
+    border-radius: 999px;
+    font-size: .82rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.role-admin {
+    color: #1d3f8f;
+    background: #eaf0fd;
+}
+
+.role-client {
+    color: #1d5b32;
+    background: #ecfdf3;
+}
+
+.role-denied {
+    color: #b42318;
+    background: #fef3f2;
+}
+
+.result {
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: .85rem;
+    overflow-wrap: anywhere;
+}
+
+.row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+    align-items: center;
+}
+
+.inline-form {
+    display: flex;
+    gap: .35rem;
+    align-items: center;
+    margin: 0;
+}
+
+.inline-form input[type="number"] {
+    width: 4.5rem;
+    padding: .25rem .35rem;
+    font: inherit;
+    border: 1px solid #d9dee5;
+    border-radius: .35rem;
+}
+
+.admin-empty {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    background: #f6f8fb;
+    border: 1px dashed #d9dee5;
+    border-radius: .6rem;
+    color: #6b7683;
+}
+
+.denied {
+    max-width: 38rem;
+    margin: 2rem auto;
+    padding: 1.5rem;
+    background: #fff;
+    border: 1px solid #f3c2bd;
+    border-radius: .6rem;
+}
+
+.denied h1 {
+    margin-bottom: .75rem;
+    font-size: 1.5rem;
+}
+
+@media (max-width: 46rem) {
+    .admin-form,
+    .admin-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .admin-form .field-wide,
+    .admin-form .form-actions {
+        grid-column: auto;
+    }
+
+    .admin-form .form-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .admin-table-wrap {
+        border: 0;
+        border-radius: 0;
+        overflow: visible;
+    }
+
+    .admin-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .admin-table,
+    .admin-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .admin-table tr {
+        display: block;
+        margin-bottom: .75rem;
+        padding: .35rem .85rem .6rem;
+        background: #fff;
+        border: 1px solid #d9dee5;
+        border-radius: .6rem;
+    }
+
+    .admin-table td {
+        display: flex;
+        gap: .75rem;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: .35rem 0;
+        border-bottom: 0;
+    }
+
+    .admin-table td::before {
+        content: attr(data-label);
+        flex: 0 0 6.5rem;
+        color: #6b7683;
+        font-size: .8rem;
+        letter-spacing: .02em;
+        text-transform: uppercase;
+    }
+
+    .admin-table td.row-actions {
+        display: block;
+    }
+
+    .admin-table td.row-actions::before {
+        display: block;
+        margin-bottom: .35rem;
+    }
+
+    .inline-form {
+        margin-bottom: .35rem;
+    }
+}

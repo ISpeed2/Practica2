@@ -9,8 +9,7 @@ namespace Sklad.Controllers;
 [AutoValidateAntiforgeryToken]
 public abstract class WarehouseController : Controller
 {
-    // Local administration until the shared role filter is integrated.
-    protected bool IsAdmin => AdminAccess.Allowed(HttpContext);
+    protected bool IsAdmin => HttpContext.Items["SkladRole"] as string == "admin";
     protected static decimal Price(string? value) =>
         decimal.TryParse(value?.Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint,
             CultureInfo.InvariantCulture, out var price) ? price : 0;
@@ -34,8 +33,8 @@ public abstract class WarehouseController : Controller
             failure = "Проверьте поставщика. Товар с бронями удалить нельзя.";
         }
         var result = success ? "Готово: " + action : failure;
-        HttpContext.Items["AuditAction"] = action;
-        HttpContext.Items["AuditResult"] = result;
+        HttpContext.Items["AuditAction"] = success ? action : $"{action}: {failure}";
+        HttpContext.Items["AuditResult"] = success ? "allowed" : "error";
         TempData[success ? "Success" : "Error"] = result;
         if (reservationProduct is int id)
             return RedirectToAction("Details", "Catalog", new { id });

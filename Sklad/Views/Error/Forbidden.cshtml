@@ -1,0 +1,16 @@
+@{
+    ViewData["Title"] = "Доступ запрещён";
+    var ip = Context.Items["SkladIp"] as string ?? "неизвестен";
+    var role = Context.Items["SkladRole"] as string;
+}
+
+<section class="denied">
+    <h1>Доступ запрещён</h1>
+    <p>Для адреса <span class="mono">@ip</span> нет права открывать эту страницу.</p>
+    @if (role == "expired")
+    {
+        <p class="text-warning">Срок доступа для этого адреса истёк.</p>
+    }
+    <p>Попросите администратора склада добавить адрес в раздел «Доступ».</p>
+    <p class="mb-0"><a href="/Catalog">Перейти в каталог</a></p>
+</section>

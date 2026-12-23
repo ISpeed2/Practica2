@@ -1,0 +1,46 @@
+name: build-and-test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: sklad_test
+          POSTGRES_PASSWORD: sklad_test
+          POSTGRES_DB: sklad_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+      ConnectionStrings__Sklad: Host=localhost;Port=5432;Database=sklad_test;Username=sklad_test;Password=sklad_test
+      SKLAD_TEST_DB: Host=localhost;Port=5432;Database=sklad_test;Username=sklad_test;Password=sklad_test
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore Sklad.slnx
+
+      - name: Build
+        run: dotnet build Sklad.slnx --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test Sklad.slnx --no-build --configuration Release --logger "console;verbosity=normal"

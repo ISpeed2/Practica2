@@ -1,28 +1,37 @@
 ﻿@model Sklad.Controllers.WarehouseSummary
-@{ Layout = null; }
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Склад — обзор</title>
-<link rel="stylesheet" href="/lib/bootstrap/dist/css/bootstrap.min.css">
-</head>
-<body class="bg-light">
-<main class="container py-5">
-<p class="text-success fw-semibold">● PostgreSQL подключена</p>
-<h1 class="mb-4">Обзор склада</h1>
-<a href="/Import" class="btn btn-primary mb-4">Импорт Excel и статистика</a>
-<a href="/Catalog" class="btn btn-outline-primary mb-4">Каталог товаров</a>
-<a href="/Products" class="btn btn-outline-primary mb-4">Управление складом</a>
-<div class="row g-3">
-@foreach (var item in new[] { ("Товары", Model.Products), ("Поставщики", Model.Suppliers) })
-{
-    <section class="col-sm-6"><div class="bg-white border rounded-3 p-4">
-    <h2 class="h5 text-secondary">@item.Item1</h2><strong class="display-5">@item.Item2</strong>
-    </div></section>
+@{
+    ViewData["Title"] = "Обзор";
 }
+
+<h1 class="mb-3">Обзор склада</h1>
+<p class="text-success fw-semibold">● PostgreSQL подключена</p>
+
+<div class="row g-3 mb-4">
+    @foreach (var item in new[] { ("Товары", Model.Products), ("Поставщики", Model.Suppliers) })
+    {
+        <section class="col-sm-6">
+            <div class="bg-white border rounded-3 p-4">
+                <h2 class="h5 text-secondary">@item.Item1</h2>
+                <strong class="display-5">@item.Item2</strong>
+            </div>
+        </section>
+    }
 </div>
-@if (Model.Products == 0) { <p class="mt-4">Товаров пока нет. Следующий шаг — импорт из Excel.</p> }
-</main>
-</body></html>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="/Products" class="btn btn-primary">Управление складом</a>
+    <a href="/Catalog" class="btn btn-primary">Каталог товаров</a>
+    <a href="/Import" class="btn btn-outline-primary">Импорт Excel</a>
+    <a href="/Access" class="btn btn-outline-secondary">Доступ по IP</a>
+    <a href="/Audit" class="btn btn-outline-secondary">Журнал запросов</a>
+</div>
+
+@if (Model.Products == 0)
+{
+    <p class="text-muted">Товаров пока нет. Следующий шаг - импорт из Excel.</p>
+}
+
+<p class="text-muted small mb-0">
+    Отказы и рабочие действия видны в <a href="/Audit">журнале</a>,
+    адреса и сроки доступа - в разделе <a href="/Access">Доступ</a>.
+</p>

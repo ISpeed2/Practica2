@@ -20,8 +20,8 @@ services:
     environment:
       ConnectionStrings__Sklad: "Host=db;Database=sklad;Username=sklad_owner;Password=${SKLAD_PASSWORD}"
       TZ: Europe/Moscow
-      TrustedProxy: 172.29.81.10
-      AdminIp: ${SKLAD_ADMIN_IP:-}
+      Access__TrustedProxies__0: 172.29.81.10
+      Access__BootstrapAdminIp: ${SKLAD_ADMIN_IP:-172.29.81.1}
     depends_on:
       db:
         condition: service_healthy
