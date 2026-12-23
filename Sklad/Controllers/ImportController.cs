@@ -1,17 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using Sklad.Data;
-using System.Net;
 
 namespace Sklad.Controllers;
 
 public class ImportController(ImportStore store, ILogger<ImportController> log) : Controller
 {
-    private bool Local => HttpContext.Connection.RemoteIpAddress is { } ip && IPAddress.IsLoopback(ip);
-
     [HttpGet]
     public async Task<IActionResult> Index(long? id)
     {
-        if (!Local) return StatusCode(403);
         var report = await store.Get(id);
         return id.HasValue && report == null ? NotFound() : View(report);
     }
@@ -19,7 +15,6 @@ public class ImportController(ImportStore store, ILogger<ImportController> log) 
     [HttpPost, ValidateAntiForgeryToken, RequestSizeLimit(6000000)]
     public async Task<IActionResult> Upload(IFormFile? file)
     {
-        if (!Local) return StatusCode(403);
         IActionResult Error(string message)
         {
             TempData["Error"] = message;

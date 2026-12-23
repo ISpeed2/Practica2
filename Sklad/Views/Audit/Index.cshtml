@@ -1,0 +1,75 @@
+@model Sklad.Security.AuditPage
+@{
+    ViewData["Title"] = "Журнал запросов";
+}
+
+<h1 class="my-3">Журнал запросов</h1>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<form method="get" action="/Audit" class="admin-form audit-filters">
+    <div class="field">
+        <label for="ip">IP</label>
+        <input id="ip" name="ip" value="@Model.Ip" placeholder="10.0.0.5" autocomplete="off">
+    </div>
+    <div class="field">
+        <label for="result">Результат</label>
+        <input id="result" name="result" value="@Model.Result" placeholder="denied" autocomplete="off">
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Показать</button>
+        <a class="btn btn-outline-secondary" href="/Audit">Сброс</a>
+    </div>
+</form>
+
+<p class="hint">
+    Всего записей: @Model.Total.
+    @if (Model.Items.Count > 0)
+    {
+        <text>Показаны @(Model.Skip + 1) - @(Model.Skip + Model.Items.Count).</text>
+    }
+</p>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="admin-empty">
+        <p class="mb-0">Записей нет. Фильтр по IP точный, по результату - вхождение подстроки: `denied`, `ok`, `rejected`.</p>
+    </div>
+}
+else
+{
+    <div class="admin-table-wrap">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th scope="col">Время</th>
+                    <th scope="col">IP</th>
+                    <th scope="col">Действие</th>
+                    <th scope="col">Результат</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var entry in Model.Items)
+                {
+                    <tr>
+                        <td data-label="Время">@entry.CreatedText</td>
+                        <td data-label="IP"><span class="mono">@entry.Ip</span></td>
+                        <td data-label="Действие">@entry.Action</td>
+                        <td data-label="Результат"><span class="result">@entry.Result</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (Model.HasMore)
+{
+    <a class="btn btn-outline-primary mt-3"
+       href="@Url.Action("Index", new { ip = Model.Ip, result = Model.Result, skip = Model.NextSkip })">
+        Показать ещё
+    </a>
+}

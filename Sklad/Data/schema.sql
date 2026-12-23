@@ -42,3 +42,6 @@ create table if not exists import_errors (
 );
 alter table imports add column if not exists supplier_count int not null default 0;
 commit;
+
+create index if not exists audit_log_created_idx on audit_log (created_at desc);
+create index if not exists audit_log_ip_created_idx on audit_log (ip, created_at desc);

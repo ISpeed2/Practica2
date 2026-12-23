@@ -1,0 +1,143 @@
+@model Sklad.Controllers.AccessPage
+@using Sklad.Security
+@{
+    ViewData["Title"] = "Доступ по IP";
+    var known = Model.Entries.Select(entry => entry.Ip).ToHashSet();
+    var unknown = Model.Sessions.Where(session => !known.Contains(session.Ip)).ToList();
+}
+
+<h1 class="my-3">Доступ по IP</h1>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<section class="admin-panel">
+    <h2 class="h5 mb-3">Выдать доступ</h2>
+    <form method="post" asp-action="Grant" class="admin-form">
+        <div class="field">
+            <label for="ip">Адрес IPv4</label>
+            <input id="ip" name="ip" placeholder="192.168.1.20" required autocomplete="off">
+        </div>
+        <div class="field">
+            <label for="role">Роль</label>
+            <select id="role" name="role">
+                <option value="client" selected>клиент</option>
+                <option value="admin">администратор</option>
+                <option value="denied">запрет</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="hours">Срок, часов</label>
+            <input id="hours" name="hours" type="number" min="1" max="8760" placeholder="24">
+        </div>
+        <div class="field">
+            <label for="device">Устройство</label>
+            <input id="device" name="device" placeholder="Телефон напарника" autocomplete="off">
+        </div>
+        <div class="field field-wide">
+            <label for="comment">Комментарий</label>
+            <input id="comment" name="comment" placeholder="Например, для демонстрации" autocomplete="off">
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Выдать</button>
+        </div>
+    </form>
+    <p class="hint mb-0">
+        Для клиента по умолчанию 24 часа. Для администратора пустой срок означает бессрочный доступ.
+    </p>
+</section>
+
+<section class="admin-panel">
+    <h2 class="h5 mb-3">Адреса и права</h2>
+    @if (Model.Entries.Count == 0)
+    {
+        <p class="text-muted mb-0">Список пуст. Добавьте адрес администратора, иначе после перезапуска доступ будет только у bootstrap-адреса.</p>
+    }
+    else
+    {
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Адрес</th>
+                        <th scope="col">Роль</th>
+                        <th scope="col">Устройство</th>
+                        <th scope="col">Доступ до</th>
+                        <th scope="col">Последняя активность</th>
+                        <th scope="col">Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.Entries)
+                    {
+                        var session = Model.SessionsByIp.GetValueOrDefault(entry.Ip);
+                        var roleClass = entry.Role switch
+                        {
+                            AccessRole.Admin => "role-admin",
+                            AccessRole.Client => "role-client",
+                            _ => "role-denied"
+                        };
+                        <tr class="@(entry.IsExpired ? "is-expired" : null)">
+                            <td data-label="Адрес"><span class="mono">@entry.Ip</span></td>
+                            <td data-label="Роль"><span class="role @roleClass">@entry.RoleText</span></td>
+                            <td data-label="Устройство">@(entry.Device ?? "-")</td>
+                            <td data-label="Доступ до">@entry.ExpiresText</td>
+                            <td data-label="Активность">@(session is null ? "нет" : session.LastSeenText)</td>
+                            <td data-label="Действия" class="row-actions">
+                                <form method="post" asp-action="Extend" class="inline-form">
+                                    <input type="hidden" name="ip" value="@entry.Ip">
+                                    <input type="number" name="hours" min="1" max="8760" value="24" aria-label="Часы продления">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Продлить</button>
+                                </form>
+                                <form method="post" asp-action="Revoke" class="inline-form"
+                                      onsubmit="return confirm('Отозвать доступ для @entry.Ip?');">
+                                    <input type="hidden" name="ip" value="@entry.Ip">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Отозвать</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.Entries.Any(entry => entry.IsExpired))
+        {
+            <p class="hint mb-0">Серые строки - срок истёк, запросы с этих адресов получают 403.</p>
+        }
+    }
+</section>
+
+@if (unknown.Count > 0)
+{
+    <section class="admin-panel">
+        <h2 class="h5 mb-3">Запросы с неизвестных адресов</h2>
+        <p class="hint">Активность за последние @Model.SessionMinutes минут. Эти адреса получают 403, пока их нет в списке.</p>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Адрес</th>
+                        <th scope="col">Последний запрос</th>
+                        <th scope="col">Запросов</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var session in unknown)
+                    {
+                        <tr>
+                            <td data-label="Адрес"><span class="mono">@session.Ip</span></td>
+                            <td data-label="Последний запрос">@session.LastSeenText</td>
+                            <td data-label="Запросов">@session.Hits</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
